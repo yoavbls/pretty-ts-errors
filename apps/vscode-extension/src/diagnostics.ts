@@ -36,10 +36,16 @@ const supportedDiagnosticSources = [
 
 export function registerOnDidChangeDiagnostics(context: ExtensionContext) {
   const converter = createConverter();
+  const uriDiagnosticVersions = new Map<string, number>();
+
   context.subscriptions.push(
     languages.onDidChangeDiagnostics(async (e) => {
       await logger.measure("onDidChangeDiagnostics", async () => {
         for (const uri of e.uris) {
+          const storeKey = uri.toString();
+          const version = (uriDiagnosticVersions.get(storeKey) ?? 0) + 1;
+          uriDiagnosticVersions.set(storeKey, version);
+
           await logger.measure(
             `diagnostics for: ${uri.toString(true)}`,
             async () => {
@@ -56,16 +62,22 @@ export function registerOnDidChangeDiagnostics(context: ExtensionContext) {
                 )
               );
 
+              // Skip stale async results if a newer diagnostic event fired for this URI.
+              if (uriDiagnosticVersions.get(storeKey) !== version) {
+                return;
+              }
+
               if (items.length === 0) {
                 logger.trace(
                   `no diagnostics for ${uri.toString(true)}, removing from store`
                 );
-                formattedDiagnosticsStore.delete(uri.fsPath);
+                formattedDiagnosticsStore.delete(storeKey);
+                uriDiagnosticVersions.delete(storeKey);
               } else {
                 logger.trace(
                   `storing ${items.length} formatted diagnostics for ${uri.toString(true)}`
                 );
-                formattedDiagnosticsStore.set(uri.fsPath, items);
+                formattedDiagnosticsStore.set(storeKey, items);
               }
 
               if (items.length > 0) {

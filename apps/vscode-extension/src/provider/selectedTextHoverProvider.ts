@@ -57,7 +57,7 @@ export function registerSelectedTextHoverProvider(context: ExtensionContext) {
           markdown.isTrusted = { enabledCommands };
           markdown.supportHtml = true;
 
-          formattedDiagnosticsStore.set(document.uri.fsPath, [
+          formattedDiagnosticsStore.set(document.uri.toString(), [
             {
               range,
               contents: [markdown],
