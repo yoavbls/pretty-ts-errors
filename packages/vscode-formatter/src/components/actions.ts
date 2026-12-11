@@ -4,12 +4,18 @@ import { d } from "@pretty-ts-errors/utils";
 
 export const divider = `<span class="divider">|</span>`;
 
-export const errorCodeExplanationLink = (errorCode: Diagnostic["code"]) =>
-  d /*html*/ `
+export const errorCodeExplanationLink = (
+  errorCode: Diagnostic["code"]
+): string => {
+  if (typeof errorCode !== "number") {
+    return "";
+  }
+  return d /*html*/ `
     <a title="See detailed explanation" href="https://typescript.tv/errors/ts${errorCode}">
       <span class="codicon codicon-link-external">
       </span>
     </a>`;
+};
 
 export const showErrorInSidebarLink = (range: Range, message?: string) => {
   const args = encodeURIComponent(
