@@ -1,18 +1,25 @@
 import { Diagnostic } from "vscode-languageserver-types";
 import { URI } from "vscode-uri";
 
-export function embedSymbolLinks(diagnostic: Diagnostic): Diagnostic {
+/**
+ * Append "Go to symbol" links after formatted `<code>symbol</code>` references
+ * when `relatedInformation` includes a `'symbol' is declared here.` entry.
+ */
+export function embedSymbolLinks(
+  formattedMessage: string,
+  diagnostic: Diagnostic
+): string {
   if (
     !diagnostic?.relatedInformation?.[0]?.message?.includes("is declared here")
   ) {
-    return diagnostic;
+    return formattedMessage;
   }
   const ref = diagnostic.relatedInformation[0];
-  const symbol = ref?.message.match(/(?<symbol>'[^']*') is declared here./)
+  const symbolName = ref?.message.match(/'(?<symbol>[^']*)' is declared here./)
     ?.groups?.["symbol"];
 
-  if (!symbol) {
-    return diagnostic;
+  if (!symbolName) {
+    return formattedMessage;
   }
 
   const args = [URI.parse(ref.location.uri), ref.location.range];
@@ -22,11 +29,15 @@ export function embedSymbolLinks(diagnostic: Diagnostic): Diagnostic {
     )}`
   );
 
-  return {
-    ...diagnostic,
-    message: diagnostic.message.replaceAll(
-      symbol,
-      `${symbol} <a href="${href}" title="Go to symbol"><span class="codicon codicon-go-to-file" ></span></a>&nbsp;`
-    ),
-  };
+  const link = `<a href="${href}" title="Go to symbol"><span class="codicon codicon-go-to-file" ></span></a>&nbsp;`;
+  const plainCodeTarget = `<code>${symbolName}</code>`;
+  if (formattedMessage.includes(plainCodeTarget)) {
+    return formattedMessage.replaceAll(
+      plainCodeTarget,
+      `${plainCodeTarget} ${link}`
+    );
+  }
+
+  const quotedSymbol = `'${symbolName}'`;
+  return formattedMessage.replaceAll(quotedSymbol, `${quotedSymbol} ${link}`);
 }

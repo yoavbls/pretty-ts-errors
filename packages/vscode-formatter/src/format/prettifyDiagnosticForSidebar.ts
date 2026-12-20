@@ -23,18 +23,19 @@ const prettifyErrorMessageForSidebar =
 export async function prettifyDiagnosticForSidebar(
   diagnostic: Diagnostic
 ): Promise<string> {
-  const newDiagnostic = embedSymbolLinks(diagnostic);
-  const identedSentences = identSentences(newDiagnostic.message);
-  const prettifiedMessage =
-    await prettifyErrorMessageForSidebar(identedSentences);
+  const identedSentences = identSentences(diagnostic.message);
+  const prettifiedMessage = embedSymbolLinks(
+    await prettifyErrorMessageForSidebar(identedSentences),
+    diagnostic
+  );
 
   return d /*html*/ `
     ${errorTitle(
-      newDiagnostic.code,
-      d`${pinErrorLink(newDiagnostic.range, diagnostic.message)} ${divider}
+      diagnostic.code,
+      d`${pinErrorLink(diagnostic.range, diagnostic.message)} ${divider}
         ${copyErrorLink(diagnostic.message)} ${divider}
-        ${errorMessageTranslationLink(newDiagnostic.message)} ${divider}
-        ${errorCodeExplanationLink(newDiagnostic.code)}`
+        ${errorMessageTranslationLink(diagnostic.message)} ${divider}
+        ${errorCodeExplanationLink(diagnostic.code)}`
     )}
     <div style="line-height:2; padding-top: 8px;">
     ${prettifiedMessage}

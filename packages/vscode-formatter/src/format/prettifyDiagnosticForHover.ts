@@ -24,18 +24,19 @@ const prettifyErrorMessageForHover =
 export async function prettifyDiagnosticForHover(
   diagnostic: Diagnostic
 ): Promise<string> {
-  const newDiagnostic = embedSymbolLinks(diagnostic);
-  const identedSentences = identSentences(newDiagnostic.message);
-  const prettifiedMessage =
-    await prettifyErrorMessageForHover(identedSentences);
+  const identedSentences = identSentences(diagnostic.message);
+  const prettifiedMessage = embedSymbolLinks(
+    await prettifyErrorMessageForHover(identedSentences),
+    diagnostic
+  );
 
   return d /*html*/ `
     ${errorTitle(
-      newDiagnostic.code,
-      d`${showErrorInSidebarLink(newDiagnostic.range, diagnostic.message)} ${divider}
-        ${pinErrorLink(newDiagnostic.range, diagnostic.message)} ${divider}
+      diagnostic.code,
+      d`${showErrorInSidebarLink(diagnostic.range, diagnostic.message)} ${divider}
+        ${pinErrorLink(diagnostic.range, diagnostic.message)} ${divider}
         ${copyErrorLink(diagnostic.message)} ${divider}
-        ${errorCodeExplanationLink(newDiagnostic.code)}`,
+        ${errorCodeExplanationLink(diagnostic.code)}`,
       miniLine
     )}
     <span>

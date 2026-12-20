@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest";
 import { createErrorMessagePrettifier } from "@pretty-ts-errors/formatter";
 import { hoverCodeBlock } from "../src/components/hoverCodeBlock";
 import { plainCodeBlock } from "../src/components/plainCodeBlock";
+import { prettifyDiagnosticForHover } from "../src/format/prettifyDiagnosticForHover";
 import {
   errorWithSpecialCharsInObjectKeys,
   errorWithDashInObjectKeys,
@@ -53,5 +54,34 @@ describe("formatDiagnosticMessage with hoverCodeBlock", () => {
     expect(result).toContain("```type");
     expect(result).toContain("first-name");
     expect(result).toContain("string");
+  });
+});
+
+describe("embedSymbolLinks", () => {
+  it("attaches symbol link to prose reference without corrupting type blocks", async () => {
+    const result = await prettifyDiagnosticForHover({
+      code: 2741,
+      message:
+        "Property 'foo' is missing in type '{ 'foo': number }' but required in type 'Bar'.",
+      range: {
+        start: { line: 0, character: 0 },
+        end: { line: 0, character: 1 },
+      },
+      relatedInformation: [
+        {
+          message: "'foo' is declared here.",
+          location: {
+            uri: "file:///test.ts",
+            range: {
+              start: { line: 1, character: 2 },
+              end: { line: 1, character: 5 },
+            },
+          },
+        },
+      ],
+    });
+    expect(result).toContain("<code>foo</code> <a href=");
+    expect(result).not.toContain("{ <a href=");
+    expect(result).toContain("foo: number");
   });
 });
