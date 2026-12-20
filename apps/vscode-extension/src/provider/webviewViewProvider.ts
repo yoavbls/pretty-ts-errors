@@ -12,7 +12,7 @@ import {
   formattedDiagnosticsStore,
   type FormattedDiagnostic,
 } from "../formattedDiagnosticsStore";
-import { has } from "@pretty-ts-errors/utils";
+import { has, LruCache } from "@pretty-ts-errors/utils";
 import {
   getDiagnosticCacheKey,
   prettifyDiagnosticForSidebar,
@@ -25,7 +25,7 @@ const NO_DIAGNOSTICS_MESSAGE =
   "Select code with an error to show the prettified diagnostic in this view.";
 
 const SIDEBAR_CACHE_SIZE_MAX = 100;
-const sidebarHtmlCache = new Map<string, string>();
+const sidebarHtmlCache = new LruCache<string, string>(SIDEBAR_CACHE_SIZE_MAX);
 
 type ViewMode = "cursor" | "locked";
 
@@ -88,10 +88,6 @@ async function diagnosticToItem(
     html = await prettifyDiagnosticForSidebar(
       formattedDiagnostic.lspDiagnostic
     );
-    if (sidebarHtmlCache.size > SIDEBAR_CACHE_SIZE_MAX) {
-      const firstKey = sidebarHtmlCache.keys().next().value!;
-      sidebarHtmlCache.delete(firstKey);
-    }
     sidebarHtmlCache.set(cacheKey, html);
   }
   return {

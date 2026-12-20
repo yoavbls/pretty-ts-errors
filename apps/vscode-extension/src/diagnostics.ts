@@ -1,4 +1,4 @@
-import { has } from "@pretty-ts-errors/utils";
+import { has, LruCache } from "@pretty-ts-errors/utils";
 import {
   getDiagnosticCacheKey,
   prettifyDiagnosticForHover,
@@ -97,7 +97,7 @@ const CACHE_SIZE_MAX = 100;
  * TODO: create a proper LRU cache, to prevent exceeding the cache size being a bottleneck
  * @see https://github.com/yoavbls/pretty-ts-errors/issues/104
  */
-const cache = new Map<string, MarkdownString>();
+const cache = new LruCache<string, MarkdownString>(CACHE_SIZE_MAX);
 
 async function getFormattedDiagnostic(
   diagnostic: Diagnostic,
@@ -117,10 +117,6 @@ async function getFormattedDiagnostic(
     markdownString.supportHtml = true;
 
     formattedMessage = markdownString;
-    if (cache.size > CACHE_SIZE_MAX) {
-      const firstCacheKey = cache.keys().next().value!;
-      cache.delete(firstCacheKey);
-    }
     cache.set(cacheKey, formattedMessage);
   }
 
