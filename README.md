@@ -38,6 +38,7 @@ and [more](https://www.youtube.com/playlist?list=PL0rc4JAdEsVpOriHzlAG7KUnhKIK9c
 - A button that leads you to the relevant type declaration next to the type in the error message
 - A button that navigates you to the error at [typescript.tv](http://typescript.tv), where you can find a detailed explanation, sometimes with a video
 - A button that navigates you to [ts-error-translator](https://ts-error-translator.vercel.app/), where you can read the error in plain English
+- Run **Pretty TS Errors: Copy Errors on Changed Lines** to copy TypeScript errors overlapping saved edits in the active tracked file. VS Code Git compares staged and unstaged changes to HEAD. Each message starts with its line and column. Deletions, warnings, and errors elsewhere are skipped. This filters current diagnostics by location and does not determine when an error first appeared.
 
 ## Supports
 

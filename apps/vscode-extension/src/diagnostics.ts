@@ -34,6 +34,15 @@ const supportedDiagnosticSources = [
   "glint",
 ];
 
+export function getSupportedDiagnostics(uri: Uri) {
+  return languages
+    .getDiagnostics(uri)
+    .filter(
+      (diagnostic) =>
+        diagnostic.source && has(supportedDiagnosticSources, diagnostic.source)
+    );
+}
+
 export function registerOnDidChangeDiagnostics(context: ExtensionContext) {
   const converter = createConverter();
   context.subscriptions.push(
@@ -43,13 +52,7 @@ export function registerOnDidChangeDiagnostics(context: ExtensionContext) {
           await logger.measure(
             `diagnostics for: ${uri.toString(true)}`,
             async () => {
-              const diagnostics = languages.getDiagnostics(uri);
-              const supportedDiagnostics = diagnostics.filter(
-                (diagnostic) =>
-                  diagnostic.source &&
-                  has(supportedDiagnosticSources, diagnostic.source)
-              );
-
+              const supportedDiagnostics = getSupportedDiagnostics(uri);
               const items: FormattedDiagnostic[] = await Promise.all(
                 supportedDiagnostics.map((diagnostic) =>
                   getFormattedDiagnostic(diagnostic, converter)
