@@ -29,15 +29,17 @@ export async function prettifyDiagnosticForHover(
   const prettifiedMessage =
     await prettifyErrorMessageForHover(identedSentences);
 
+  const actionLinks = [
+    showErrorInSidebarLink(newDiagnostic.range, diagnostic.message),
+    pinErrorLink(newDiagnostic.range, diagnostic.message),
+    copyErrorLink(diagnostic.message),
+    errorCodeExplanationLink(newDiagnostic.code),
+  ]
+    .filter(Boolean)
+    .join(` ${divider}\n`);
+
   return d /*html*/ `
-    ${errorTitle(
-      newDiagnostic.code,
-      d`${showErrorInSidebarLink(newDiagnostic.range, diagnostic.message)} ${divider}
-        ${pinErrorLink(newDiagnostic.range, diagnostic.message)} ${divider}
-        ${copyErrorLink(diagnostic.message)} ${divider}
-        ${errorCodeExplanationLink(newDiagnostic.code)}`,
-      miniLine
-    )}
+    ${errorTitle(newDiagnostic.code, actionLinks, miniLine)}
     <span>
     ${prettifiedMessage}
     </span>

@@ -2,6 +2,8 @@ import { describe, it, expect } from "vitest";
 import { createErrorMessagePrettifier } from "@pretty-ts-errors/formatter";
 import { hoverCodeBlock } from "../src/components/hoverCodeBlock";
 import { plainCodeBlock } from "../src/components/plainCodeBlock";
+import { errorCodeExplanationLink } from "../src/components/actions";
+import { prettifyDiagnosticForHover } from "../src/format/prettifyDiagnosticForHover";
 import {
   errorWithSpecialCharsInObjectKeys,
   errorWithDashInObjectKeys,
@@ -53,5 +55,29 @@ describe("formatDiagnosticMessage with hoverCodeBlock", () => {
     expect(result).toContain("```type");
     expect(result).toContain("first-name");
     expect(result).toContain("string");
+  });
+});
+
+describe("errorCodeExplanationLink", () => {
+  it("renders explanation link for numeric diagnostic codes", () => {
+    expect(errorCodeExplanationLink(2322)).toContain(
+      "https://typescript.tv/errors/ts2322"
+    );
+  });
+
+  it("returns empty string for undefined or string diagnostic codes", () => {
+    expect(errorCodeExplanationLink(undefined)).toBe("");
+    expect(errorCodeExplanationLink("custom-code")).toBe("");
+  });
+
+  it("does not emit broken tsundefined link in hover output", async () => {
+    const result = await prettifyDiagnosticForHover({
+      message: "Type 'string' is not assignable to type 'number'.",
+      range: {
+        start: { line: 0, character: 0 },
+        end: { line: 0, character: 1 },
+      },
+    });
+    expect(result).not.toContain("tsundefined");
   });
 });

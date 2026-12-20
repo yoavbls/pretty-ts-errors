@@ -28,14 +28,17 @@ export async function prettifyDiagnosticForSidebar(
   const prettifiedMessage =
     await prettifyErrorMessageForSidebar(identedSentences);
 
+  const actionLinks = [
+    pinErrorLink(newDiagnostic.range, diagnostic.message),
+    copyErrorLink(diagnostic.message),
+    errorMessageTranslationLink(newDiagnostic.message),
+    errorCodeExplanationLink(newDiagnostic.code),
+  ]
+    .filter(Boolean)
+    .join(` ${divider}\n`);
+
   return d /*html*/ `
-    ${errorTitle(
-      newDiagnostic.code,
-      d`${pinErrorLink(newDiagnostic.range, diagnostic.message)} ${divider}
-        ${copyErrorLink(diagnostic.message)} ${divider}
-        ${errorMessageTranslationLink(newDiagnostic.message)} ${divider}
-        ${errorCodeExplanationLink(newDiagnostic.code)}`
-    )}
+    ${errorTitle(newDiagnostic.code, actionLinks)}
     <div style="line-height:2; padding-top: 8px;">
     ${prettifiedMessage}
     </div>
