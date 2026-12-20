@@ -1,4 +1,5 @@
 import { CodeBlockFn } from "@pretty-ts-errors/formatter";
+import { escapeHtml } from "@pretty-ts-errors/utils";
 
 interface Highlighter {
   codeToHtml(code: string, options: { lang: string }): string;
@@ -12,7 +13,7 @@ export function initHighlighter(h: Highlighter) {
 
 export const htmlCodeBlock: CodeBlockFn = (code, language, multiLine) => {
   if (!language) {
-    return `<code>${code}</code>`;
+    return `<code>${escapeHtml(code)}</code>`;
   }
 
   if (!highlighter) {

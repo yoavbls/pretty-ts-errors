@@ -37,3 +37,18 @@ export const has = (
   array: unknown[],
   item: string
 ): item is Extract<(typeof array)[number], string> => array.includes(item);
+
+const htmlEscapeMap: Record<string, string> = {
+  "&": "&amp;",
+  "<": "&lt;",
+  ">": "&gt;",
+  '"': "&quot;",
+  "'": "&#39;",
+};
+
+/**
+ * Escape HTML special characters so raw type or code strings render literally inside HTML elements.
+ */
+export function escapeHtml(text: string): string {
+  return text.replace(/[&<>"']/g, (char) => htmlEscapeMap[char] ?? char);
+}
