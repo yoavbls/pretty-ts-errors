@@ -12,9 +12,24 @@ const closeParentheses = Object.values(parentheses);
 export function addMissingParentheses(type: string): string {
   const openStack: (typeof openParentheses)[number][] = [];
   const missingClosingChars: string[] = [];
+  let activeQuote: "'" | '"' | null = null;
+  let escaped = false;
 
   for (const char of type) {
-    if (has(openParentheses, char)) {
+    if (activeQuote !== null) {
+      if (escaped) {
+        escaped = false;
+      } else if (char === "\\") {
+        escaped = true;
+      } else if (char === activeQuote) {
+        activeQuote = null;
+      }
+      continue;
+    }
+
+    if (char === "'" || char === '"') {
+      activeQuote = char;
+    } else if (has(openParentheses, char)) {
       openStack.push(char);
     } else if (has(closeParentheses, char)) {
       const lastOpen = openStack[openStack.length - 1];
@@ -37,12 +52,8 @@ export function addMissingParentheses(type: string): string {
   let validType = type;
 
   // Close the last string if it's not closed
-  const quoteMatches = validType.match(/['"]/g);
-  if (quoteMatches) {
-    const lastQuote = quoteMatches[quoteMatches.length - 1];
-    if (quoteMatches.length % 2 === 1) {
-      validType += `...${lastQuote}`;
-    }
+  if (activeQuote !== null) {
+    validType += `...${activeQuote}`;
   }
 
   if (validType.endsWith(":")) {

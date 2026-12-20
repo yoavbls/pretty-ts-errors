@@ -27,6 +27,15 @@ describe("formatter", (context) => {
     );
   });
 
+  it("ignores delimiters inside string literals and closes the active quote", () => {
+    expect(addMissingParentheses('{ a: "{hello')).toBe(
+      '{ a: "{hello..."\n...}'
+    );
+    expect(addMissingParentheses("{ a: \"it's\", b: 'open")).toBe(
+      "{ a: \"it's\", b: 'open...'\n...}"
+    );
+  });
+
   it("formats Special characters in object keys", async () => {
     expect(await prettifyErrorMessage(errorWithSpecialCharsInObjectKeys)).toBe(
       'Type `string` is not assignable to type `{ "abc*bc": string }`.'
