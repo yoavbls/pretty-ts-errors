@@ -1,4 +1,4 @@
-import { patchCoordinates } from "@mattbusel/throng-review/coordinates";
+import { patchCoordinates } from "@mattbusel/throng-coordinates";
 import type { Range } from "vscode-languageserver-types";
 
 export function changedErrors(
