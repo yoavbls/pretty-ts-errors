@@ -268,10 +268,15 @@ class MarkdownWebviewViewProvider implements vscode.WebviewViewProvider {
       webviewView.webview.onDidReceiveMessage(
         this.provider.createOnDidReceiveMessage()
       ),
-      vscode.languages.onDidChangeDiagnostics(() =>
-        // TODO: since `onDidChangeDiagnostics` fires often, we should try and avoid calling refresh based on the event uris
-        this.refresh(webviewView.webview)
-      ),
+      vscode.languages.onDidChangeDiagnostics((event) => {
+        if (this.mode !== "cursor") return;
+        const activeUri =
+          vscode.window.activeTextEditor?.document.uri.toString();
+        if (!activeUri) return;
+        if (event.uris.some((uri) => uri.toString() === activeUri)) {
+          this.refresh(webviewView.webview);
+        }
+      }),
       vscode.window.onDidChangeActiveTextEditor((editor) => {
         if (this.skipNextEditorChange) {
           this.skipNextEditorChange = false;
