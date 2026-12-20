@@ -1,7 +1,8 @@
-import { MarkdownString, Range, Uri } from "vscode";
+import { MarkdownString, Range } from "vscode";
 import type { Diagnostic } from "vscode-languageserver-types";
 
-type StoreKey = Uri["fsPath"];
+/** Canonical URI string (`uri.toString()`) so virtual/non-file schemes never collide. */
+type StoreKey = string;
 
 export interface FormattedDiagnostic {
   range: Range;

@@ -192,7 +192,8 @@ class MarkdownWebviewViewProvider implements vscode.WebviewViewProvider {
     const activeEditor = vscode.window.activeTextEditor;
     if (activeEditor) {
       const diagnostics =
-        formattedDiagnosticsStore.get(activeEditor.document.uri.fsPath) ?? [];
+        formattedDiagnosticsStore.get(activeEditor.document.uri.toString()) ??
+        [];
       const diagnostic = diagnostics.find(
         (diagnostic) =>
           diagnostic.range.isEqual(range) &&
@@ -217,7 +218,7 @@ class MarkdownWebviewViewProvider implements vscode.WebviewViewProvider {
     if (!activeEditor) return;
 
     const diagnostics =
-      formattedDiagnosticsStore.get(activeEditor.document.uri.fsPath) ?? [];
+      formattedDiagnosticsStore.get(activeEditor.document.uri.toString()) ?? [];
     const diagnostic = diagnostics.find(
       (diagnostic) =>
         diagnostic.range.isEqual(range) &&
@@ -349,7 +350,7 @@ class MarkdownWebviewViewProvider implements vscode.WebviewViewProvider {
     if (!activeEditor || !selection) return [];
 
     const diagnostics =
-      formattedDiagnosticsStore.get(activeEditor.document.uri.fsPath) ?? [];
+      formattedDiagnosticsStore.get(activeEditor.document.uri.toString()) ?? [];
     const selectedDiagnostics = diagnostics.filter(
       (diagnostic) => diagnostic.range.intersection(selection) !== undefined
     );

@@ -3,7 +3,7 @@ import { formattedDiagnosticsStore } from "../formattedDiagnosticsStore";
 
 export const hoverProvider: HoverProvider = {
   provideHover(document, position, _token) {
-    const items = formattedDiagnosticsStore.get(document.uri.fsPath);
+    const items = formattedDiagnosticsStore.get(document.uri.toString());
 
     if (!items) {
       return null;
