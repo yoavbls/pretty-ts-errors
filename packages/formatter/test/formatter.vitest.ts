@@ -58,6 +58,21 @@ describe("formatter", (context) => {
     ).resolves.toBeTypeOf("string");
   });
 
+  it("does not mangle non-ellipsis text matching '... N more ...'", async () => {
+    const formatted = await formatType('{ label: "foo 2 more bar" }', {
+      throwOnError: true,
+    });
+    expect(formatted).toContain('"foo 2 more bar"');
+  });
+
+  it("formats '... N more ...;' inside object types", async () => {
+    const formatted = await formatType(
+      "{ a: string; ... 4 more ...; b: number; }",
+      { throwOnError: true }
+    );
+    expect(formatted).toContain("/* 4 more */");
+  });
+
   it.for(Object.entries(errorMessageMocks))(
     "prettifies mock error message: %s",
     async ([_name, message], { expect }) => {
