@@ -98,27 +98,37 @@ See the [`.vscode/launch.json`](.vscode/launch.json) for the available debug con
 
 When running either of these debug tasks the `watch` task of the `apps/vscode-extension` directory will be run in the background, no additional actions are required to debug the extension.
 
-There is a scaffolding setup for automated tests for the VS Code extension, but it is unused yet.
-
-The [`@pretty-ts-errors/formatter`](./packages/formatter/) does have some unit tests which uses [`vitest`](https://vitest.dev/) as a testing framework.
-
 When running the extension with the debugger there is a [`selectedTextHoverProvider`](./apps/vscode-extension/src/provider/selectedTextHoverProvider.ts) that allows for selecting text in the `test` directories and treat them as a typescript error message:
 ![example of the selected text hover provider](./docs/selected-text-hover-provider-example.png)
 
 #### Installing the packaged extension manually
 
-By running the `npm run build` command, the extension will be build in production mode and packaged as a `apps/vscode-extensions/pretty-ts-errors-{version}.vsix` file. These files can [be installed manually](https://code.visualstudio.com/docs/configure/extensions/extension-marketplace#_install-from-a-vsix) to install the build without having to use the marketplace.
+Run `npm run build` from the repository root to package the production build as `apps/vscode-extension/pretty-ts-errors-{version}.vsix`. You can [install the VSIX manually](https://code.visualstudio.com/docs/configure/extensions/extension-marketplace#_install-from-a-vsix) without using the Marketplace.
 
 > !NOTE
 > When running a manually installed `.vsix` file, the [`ExtensionMode`](https://code.visualstudio.com/api/references/vscode-api#ExtensionMode) will be set to `Production`.
 
 #### Testing
 
-To see the currently configured command to run tests, check the [`.github/workflows/pr-ci.yml`](./.github/workflows/pr-ci.yml).
+From the repository root, build all workspaces and run both formatter test suites with [Vitest](https://vitest.dev/):
 
-The packages in [`packages/`](./packages/) will use test runners to test package specific functionality.
+```bash
+npm run build
+npm -w @pretty-ts-errors/formatter run test -- --reporter=verbose
+npm -w @pretty-ts-errors/vscode-formatter run test -- --reporter=verbose
+```
 
-The [`apps/vscode-extension/`](./apps/vscode-extension/) is scaffolded to use the [VS Code testing utilities](https://code.visualstudio.com/api/working-with-extensions/testing-extension).
+Run the [VS Code extension integration tests](https://code.visualstudio.com/api/working-with-extensions/testing-extension) from the same directory:
+
+```bash
+npm --workspace apps/vscode-extension run test
+```
+
+On headless Linux, use Xvfb to provide a virtual display for VS Code, as in [PR CI](./.github/workflows/pr-ci.yml):
+
+```bash
+xvfb-run -a npm --workspace apps/vscode-extension run test
+```
 
 ### Documentation & Resources
 
